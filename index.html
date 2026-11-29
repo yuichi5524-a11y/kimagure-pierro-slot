@@ -466,8 +466,11 @@
   .world-map-legend{margin-top:10px; text-align:center; font-size:12.5px; line-height:1.7; color:var(--muted);}
   .pin{width:28px; height:28px; border-radius:50%; background:var(--navy); color:var(--cream); border:2px solid var(--cream); font-size:13px; font-weight:bold; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.5); cursor:pointer; position:relative;}
   .pin-wrap{display:inline-flex; flex-direction:column; align-items:center;}
-  .pin-label{display:block; margin-bottom:3px; background:rgba(21,35,82,.92); color:var(--cream); border:1px solid rgba(242,230,205,.55); font-size:11px; font-weight:bold; line-height:1.5; padding:0 7px; border-radius:999px; white-space:nowrap;}
+  .pin-label{display:block; margin-bottom:4px; background:rgba(21,35,82,.95); color:var(--cream); border:1px solid rgba(242,230,205,.55); font-size:11px; font-weight:bold; line-height:1.5; padding:1px 8px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.45);}
   .pin-label--today{background:var(--orange); color:var(--navy); border-color:var(--orange);}
+  /* 重なり順：今日のピンは一番手前、行った街のピンは通常のピンより手前（地図ライブラリのz-index指定より優先する） */
+  .maplibregl-marker:has(.pin--done){z-index:20 !important;}
+  .maplibregl-marker:has(.pin--today){z-index:30 !important;}
   .pin--done{background:#3F9E68; border-color:#CDEEDB; color:#fff;}
   .pin--today{width:38px; height:38px; font-size:16px; background:var(--orange); color:var(--navy); border-color:var(--cream);}
   .pin-badge{position:absolute; top:-8px; right:-12px; background:var(--cream); color:var(--navy); border:1.5px solid var(--navy); font-size:9.5px; font-weight:bold; line-height:1; padding:2.5px 4px; border-radius:999px;}
