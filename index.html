@@ -405,15 +405,17 @@
   /* ---- 旅の日めくり（前回分は押して見られる／明日以降はロック） ---- */
   .journey-days{margin-top:20px; border-top:1px solid rgba(242,230,205,.25); padding-top:16px; text-align:left;}
   .journey-day-list{list-style:none; display:flex; flex-direction:column; gap:8px;}
-  .journey-day-btn{display:flex; width:100%; align-items:baseline; gap:8px; flex-wrap:wrap; background:rgba(240,160,60,.08); border:1.5px solid rgba(240,160,60,.6); color:var(--cream); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6; text-align:left; cursor:pointer; font-family:inherit;}
-  .journey-day-btn .jd-date{color:var(--muted); font-size:13px; white-space:nowrap;}
+  .journey-day-btn{display:flex; flex-direction:column; gap:4px; width:100%; background:rgba(240,160,60,.08); border:1.5px solid rgba(240,160,60,.6); color:var(--cream); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6; text-align:left; cursor:pointer; font-family:inherit;}
+  .journey-day-btn .jd-date{color:var(--muted); font-size:13px; white-space:nowrap; flex:0 0 auto;}
   .journey-day-btn .jd-place{font-weight:bold; font-size:15px;}
   .journey-day-btn .jd-food{color:var(--orange); font-weight:bold;}
-  .journey-day-btn .jd-tag{margin-left:auto; font-size:12px; font-weight:bold; background:var(--orange); color:var(--navy); border-radius:999px; padding:1px 10px; white-space:nowrap;}
+  .journey-day-btn .jd-tag{font-size:12px; font-weight:bold; background:var(--orange); color:var(--navy); border-radius:999px; padding:1px 10px; white-space:nowrap; flex:0 0 auto;}
   .journey-day-btn.today{background:rgba(240,160,60,.16);}
-  .journey-day-locked{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; border:1.5px dashed rgba(242,230,205,.3); color:var(--muted); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6;}
-  .journey-day-locked .jd-date{font-size:13px; white-space:nowrap;}
-  .journey-day-locked .jd-tag{margin-left:auto; font-size:12px; font-weight:bold; border:1.5px solid rgba(242,230,205,.4); color:var(--muted); border-radius:999px; padding:1px 10px; white-space:nowrap;}
+  .journey-day-locked{display:flex; flex-direction:column; gap:4px; border:1.5px dashed rgba(242,230,205,.3); color:var(--muted); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6;}
+  .journey-day-locked .jd-date{font-size:13px; white-space:nowrap; flex:0 0 auto;}
+  .journey-day-locked .jd-tag{font-size:12px; font-weight:bold; border:1.5px solid rgba(242,230,205,.4); color:var(--muted); border-radius:999px; padding:1px 10px; white-space:nowrap; flex:0 0 auto;}
+  .jd-row{display:flex; align-items:baseline; gap:10px; width:100%; min-width:0;}
+  .jd-row-bottom{align-items:center; justify-content:space-between;}
   .journey-days-note{margin-top:10px; font-size:13px; line-height:1.7; color:var(--muted); text-align:center;}
   .journey-detail{margin-top:16px; background:rgba(240,160,60,.08); border:2px solid var(--orange); border-radius:14px; padding:16px; text-align:left;}
   .journey-detail-date{font-size:13px; color:var(--orange); font-weight:bold; letter-spacing:.12em;}
@@ -971,7 +973,11 @@
         var jp = document.createElement("span"); jp.className = "jd-place"; jp.textContent = p.name + "（" + p.country + "）";
         var jf = document.createElement("span"); jf.className = "jd-food"; jf.textContent = p.food || "";
         var jt = document.createElement("span"); jt.className = "jd-tag"; jt.textContent = off === 0 ? "今日・見る" : ((-off) + "日前・見る");
-        btn.appendChild(jd); btn.appendChild(jp); btn.appendChild(jf); btn.appendChild(jt);
+        var jTop = document.createElement("span"); jTop.className = "jd-row";
+        jTop.appendChild(jd); jTop.appendChild(jp);
+        var jBottom = document.createElement("span"); jBottom.className = "jd-row jd-row-bottom";
+        jBottom.appendChild(jf); jBottom.appendChild(jt);
+        btn.appendChild(jTop); btn.appendChild(jBottom);
         (function(o, pi, d2){ btn.addEventListener("click", function(){ openDay(o, pi, d2); }); })(off, pIdx, dt);
         li.appendChild(btn);
         dayListEl.appendChild(li);
@@ -982,7 +988,11 @@
         var ld = document.createElement("span"); ld.className = "jd-date"; ld.textContent = dateLabel;
         var lm = document.createElement("span"); lm.textContent = off === 1 ? "明日の分は、明日にならないと開きません" : "この日は、まだ先です";
         var lt = document.createElement("span"); lt.className = "jd-tag"; lt.textContent = "ロック中";
-        liL.appendChild(ld); liL.appendChild(lm); liL.appendChild(lt);
+        var lTop = document.createElement("span"); lTop.className = "jd-row";
+        lTop.appendChild(ld);
+        var lBottom = document.createElement("span"); lBottom.className = "jd-row jd-row-bottom";
+        lBottom.appendChild(lm); lBottom.appendChild(lt);
+        liL.appendChild(lTop); liL.appendChild(lBottom);
         dayListEl.appendChild(liL);
       }
     });
