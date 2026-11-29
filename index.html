@@ -478,22 +478,26 @@
   .world-map-today{margin-bottom:12px; text-align:center; font-size:clamp(20px,5.6vw,27px); font-weight:bold; line-height:1.5;}
   .world-map-today b{color:var(--orange);}
   /* 平らなイラスト地図：世界全体が一画面に入る。ズーム・移動なし */
-  .flat-map{position:relative; width:100%; aspect-ratio:1360/800; border-radius:14px; overflow:hidden; border:2px solid rgba(242,230,205,.25); background:#A9DCF2;}
+  .flat-map{position:relative; width:100%; aspect-ratio:1360/800; border-radius:14px; overflow:hidden; border:2px solid rgba(242,230,205,.25); background:#A9DCF2; container-type:inline-size;}
   .flat-map-art{position:absolute; inset:0; width:100%; height:100%; display:block;}
-  .flat-map-lines{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
-  .flat-map-pins{position:absolute; inset:0;}
+  .flat-map-lines{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:1;}
+  .flat-map-pins{position:absolute; inset:0; z-index:2;}
+  /* ラベルはピンの上にある専用の層に描く（ピンがラベルを隠さない） */
+  .flat-map-labels{position:absolute; inset:0; z-index:4; pointer-events:none;}
   .fp{position:absolute; transform:translate(-50%,-50%); background:none; border:none; padding:0; margin:0; cursor:pointer; font-family:inherit; z-index:3; -webkit-tap-highlight-color:transparent;}
   .fp--today{z-index:5;}
   .fp--sel{z-index:6;}
   .fp:focus-visible{outline:2px solid var(--navy); outline-offset:2px; border-radius:50%;}
-  .fp-label{position:absolute; left:50%; top:50%; background:rgba(21,35,82,.95); color:var(--cream); border:1px solid rgba(242,230,205,.55); font-size:11px; font-weight:bold; line-height:1.5; padding:1px 8px; border-radius:999px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.35); pointer-events:none;}
+  /* ピンとラベルの大きさは地図の横幅に比例させる（cqw＝地図幅の1/100） */
+  .fp-label{position:absolute; transform:translate(-50%,-50%); background:rgba(21,35,82,.95); color:var(--cream); border:.15cqw solid rgba(242,230,205,.55); font-size:1.67cqw; font-weight:bold; line-height:1.5; padding:.15cqw 1.21cqw; border-radius:999px; white-space:nowrap; box-shadow:0 .3cqw .9cqw rgba(0,0,0,.35); pointer-events:none;}
   .fp-label--today{background:var(--orange); color:var(--navy); border-color:var(--orange);}
+  .fp-label--sel{box-shadow:0 0 0 .32cqw var(--orange), 0 .3cqw .9cqw rgba(0,0,0,.35);}
   .world-map-legend{margin-top:10px; text-align:center; font-size:12.5px; line-height:1.7; color:var(--muted);}
-  .pin{width:28px; height:28px; border-radius:50%; background:var(--navy); color:var(--cream); border:2px solid var(--cream); font-size:13px; font-weight:bold; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.5); cursor:pointer; position:relative;}
+  .pin{width:4.24cqw; height:4.24cqw; border-radius:50%; background:var(--navy); color:var(--cream); border:.3cqw solid var(--cream); font-size:1.97cqw; font-weight:bold; display:flex; align-items:center; justify-content:center; box-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.5); cursor:pointer; position:relative;}
   .pin--done{background:#3F9E68; border-color:#CDEEDB; color:#fff;}
-  .pin--today{width:38px; height:38px; font-size:16px; background:var(--orange); color:var(--navy); border-color:var(--cream);}
-  .pin-badge{position:absolute; top:-8px; right:-12px; background:var(--cream); color:var(--navy); border:1.5px solid var(--navy); font-size:9.5px; font-weight:bold; line-height:1; padding:2.5px 4px; border-radius:999px;}
-  .pin--on{background:var(--orange); color:var(--navy); border-color:var(--orange); transform:scale(1.25);}
+  .pin--today{width:5cqw; height:5cqw; font-size:2.35cqw; background:var(--orange); color:var(--navy); border-color:var(--cream);}
+  .pin-badge{position:absolute; top:-.75cqw; right:-.75cqw; background:var(--cream); color:var(--navy); border:.22cqw solid var(--navy); font-size:1.4cqw; font-weight:bold; line-height:1; padding:.35cqw .6cqw; border-radius:999px;}
+  .pin--on{background:var(--orange); color:var(--navy); border-color:var(--orange); transform:scale(1.1);}
   .journey-area{margin-top:10px; display:inline-block; background:rgba(242,230,205,.08); border:1.5px solid rgba(242,230,205,.35); border-radius:999px; padding:5px 16px; font-size:14px; font-weight:bold; line-height:1.5;}
   .journey-area b{color:var(--orange);}
   .journey-spot{margin-top:8px; font-size:13.5px; line-height:1.7; color:var(--muted);}
@@ -739,8 +743,9 @@
       <svg class="flat-map-art" id="flat-map-art" viewBox="0 0 1360 800" preserveAspectRatio="none" aria-hidden="true"></svg>
       <svg class="flat-map-lines" id="flat-map-lines" aria-hidden="true"></svg>
       <div class="flat-map-pins" id="flat-map-pins"></div>
+      <div class="flat-map-labels" id="flat-map-labels" aria-hidden="true"></div>
     </div>
-    <p class="world-map-legend" id="world-map-legend">オレンジのピン＝今日の行き先／色が変わったピン＝行った街／数字＝旅の順番</p>
+    <p class="world-map-legend" id="world-map-legend">オレンジのピン＝今日の行き先／色が変わったピン＝行った街／数字＝旅の順番／混んだ場所のピンは広げて置き、本当の場所まで線を引いています</p>
     <p class="world-map-caption" id="world-map-caption">ピンを押すと、その地区と名物が出ます。</p>
     <p class="world-map-hint">番号リストでも選べます。</p>
     <ol class="world-map-list" id="world-map-list"></ol>
@@ -3184,6 +3189,7 @@ renderHistorySection();
   var art = document.getElementById("flat-map-art");
   var linesSvg = document.getElementById("flat-map-lines");
   var pinsEl = document.getElementById("flat-map-pins");
+  var labelsEl = document.getElementById("flat-map-labels");
   var caption = document.getElementById("world-map-caption");
   if(!container || !art || !pinsEl) return;
   var PLACES = [
@@ -3303,28 +3309,35 @@ renderHistorySection();
     if(listEl) listEl.appendChild(li);
     rows.push(li);
   });
-  /* ラベルの逃がし位置（ピンの中心からのpx）。密集地帯はラベルをずらして引き出し線でつなぐ */
+  /* ピンの表示位置（本当の位置からのずらし。地図座標1360×800での値）。
+     密集地帯ではピン同士が重ならないよう扇状に広げ、ずらしたピンは本当の位置の点まで線でつなぐ。
+     小さいずらし（45未満）は点と線を出さない */
+  var PIN_POS = {
+    0:[127,12], 1:[78,-36], 2:[131,108], 3:[34,47], 4:[-24,7], 5:[-119,59], 6:[77,-36],
+    7:[-66,-4], 8:[82,-143], 9:[96,-4], 10:[-19,109], 11:[-57,83], 12:[47,-41], 13:[27,-102],
+    15:[19,16], 16:[-27,-25], 21:[134,-35], 22:[-24,-31], 23:[77,26]
+  };
+  /* ラベルの逃がし位置（表示ピンの中心からのずらし。地図座標1360×800での値）。
+     密集地帯はラベルを海側の空いた場所へ逃がし、引き出し線でつなぐ。
+     全24ラベルが、他のラベルにもピンにも重ならない配置にしてある */
   var LABEL_POS = {
-    0:[49,-21], 1:[-64,-27], 2:[26,56], 3:[62,20], 4:[-62,-28], 5:[30,54], 6:[36,-18],
-    7:[-16,44], 8:[56,-54], 9:[66,28], 10:[10,40], 11:[-49,20], 12:[-53,-1], 13:[-43,-35],
-    14:[-16,-36], 15:[-8,42], 16:[-42,-44], 17:[-19,60], 19:[-96,20], 20:[10,41],
-    21:[40,-34], 22:[25,-63], 23:[-14,46]
+    0:[90,-60], 1:[-153,-156], 2:[133,-4], 3:[-19,64], 4:[-123,157], 5:[-16,183], 6:[-133,-65],
+    7:[61,68], 8:[113,-90], 9:[149,-131], 10:[35,74], 11:[-97,131], 12:[33,-139], 13:[18,-121],
+    14:[-119,-113], 15:[-27,77], 16:[89,-82], 17:[-3,142], 18:[-59,-87], 19:[-106,63], 20:[32,100],
+    21:[30,-210], 22:[163,-114], 23:[120,55]
   };
   var pinBtns = [];
   PLACES.forEach(function(p, i){
-    var xy = project(p.lat, p.lng);
-    var off = LABEL_POS[i] || [0, -34];
+    var txy = project(p.lat, p.lng);
+    var poff = PIN_POS[i] || [0, 0];
+    var xy = [txy[0] + poff[0], txy[1] + poff[1]];
+    var off = LABEL_POS[i] || [0, -70];
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "fp" + (i === todayIdx ? " fp--today" : "");
     btn.style.left = (xy[0] / MW * 100) + "%";
     btn.style.top = (xy[1] / MH * 100) + "%";
     btn.setAttribute("aria-label", (i + 1) + "番 " + p.label + "（" + p.country + "）");
-    var lab = document.createElement("span");
-    lab.className = "fp-label" + (i === todayIdx ? " fp-label--today" : "");
-    lab.textContent = (i + 1) + " " + p.label;
-    lab.style.transform = "translate(-50%,-50%) translate(" + off[0] + "px," + off[1] + "px)";
-    btn.appendChild(lab);
     var pin = document.createElement("span");
     var cls = "pin";
     if(i === todayIdx) cls += " pin--today";
@@ -3340,13 +3353,21 @@ renderHistorySection();
     btn.appendChild(pin);
     btn.addEventListener("click", function(){ setSelection(i, true); });
     pinsEl.appendChild(btn);
-    pinBtns.push({btn:btn, pin:pin, x:xy[0], y:xy[1], dx:off[0], dy:off[1]});
+    /* ラベルはピンとは別の最上層に置く（ピンがラベルを隠さない） */
+    var lab = document.createElement("span");
+    lab.className = "fp-label" + (i === todayIdx ? " fp-label--today" : "");
+    lab.textContent = (i + 1) + " " + p.label;
+    lab.style.left = ((xy[0] + off[0]) / MW * 100) + "%";
+    lab.style.top = ((xy[1] + off[1]) / MH * 100) + "%";
+    if(labelsEl) labelsEl.appendChild(lab);
+    pinBtns.push({btn:btn, pin:pin, lab:lab, x:xy[0], y:xy[1], tx:txy[0], ty:txy[1], dx:off[0], dy:off[1]});
   });
   function setSelection(index, scroll){
     rows.forEach(function(r, i){ r.classList.toggle("map-selected", i === index); });
     pinBtns.forEach(function(pb, i){
       pb.pin.classList.toggle("pin--on", i === index);
       pb.btn.classList.toggle("fp--sel", i === index);
+      if(pb.lab) pb.lab.classList.toggle("fp-label--sel", i === index);
     });
     if(scroll && index !== null && index !== undefined && rows[index]){
       rows[index].scrollIntoView({block:"nearest"});
@@ -3363,25 +3384,45 @@ renderHistorySection();
     caption.appendChild(b);
     caption.appendChild(window.rubyFrag(" ― 名物は「" + p.food + "」。歩くなら、" + (p.spot || "") + "。"));
   }
-  /* 引き出し線：ずらしたラベルとピンを線でつなぐ（既定位置のラベルには引かない） */
+  /* 引き出し線：ずらしたピンは本当の位置の点まで、ラベルは実際に描かれた矩形まで、線でつなぐ */
   function drawLines(){
     if(!linesSvg) return;
     var rect = container.getBoundingClientRect();
     if(!rect.width) return;
     linesSvg.setAttribute("viewBox", "0 0 " + rect.width + " " + rect.height);
+    var sw = Math.max(1, rect.width / 680).toFixed(2);
+    var sx = rect.width / MW, sy = rect.height / MH;
     var s = "";
     pinBtns.forEach(function(pb){
-      if(pb.dx === 0 && pb.dy === -34) return;
-      var px = pb.x / MW * rect.width, py = pb.y / MH * rect.height;
-      var lx = px + pb.dx, ly = py + pb.dy;
-      var vx = lx - px, vy = ly - py;
-      var len = Math.sqrt(vx * vx + vy * vy);
-      if(!len) return;
-      var ux = vx / len, uy = vy / len;
-      var r = pb.btn.classList.contains("fp--today") ? 21 : 16;
-      s += '<line x1="' + (px + ux * r).toFixed(1) + '" y1="' + (py + uy * r).toFixed(1)
-         + '" x2="' + (lx - ux * 5).toFixed(1) + '" y2="' + (ly - uy * 5).toFixed(1)
-         + '" stroke="rgba(21,35,82,.55)" stroke-width="1.5"/>';
+      var px = pb.x * sx, py = pb.y * sy;
+      var r = pb.pin.offsetWidth / 2 + 1;
+      /* 本当の位置から大きくずらしたピンは、点と線で本当の位置を示す */
+      var tdx = pb.tx - pb.x, tdy = pb.ty - pb.y;
+      if(Math.sqrt(tdx * tdx + tdy * tdy) >= 45){
+        var tx = pb.tx * sx, ty = pb.ty * sy;
+        var vx = tx - px, vy = ty - py;
+        var len = Math.sqrt(vx * vx + vy * vy);
+        var ux = vx / len, uy = vy / len;
+        var dr = Math.max(2.5, rect.width * 0.0055);
+        s += '<line x1="' + (px + ux * r).toFixed(1) + '" y1="' + (py + uy * r).toFixed(1)
+           + '" x2="' + (tx - ux * (dr + 1)).toFixed(1) + '" y2="' + (ty - uy * (dr + 1)).toFixed(1)
+           + '" stroke="rgba(21,35,82,.55)" stroke-width="' + sw + '"/>';
+        s += '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="' + dr.toFixed(1)
+           + '" fill="rgba(21,35,82,.9)" stroke="rgba(242,230,205,.9)" stroke-width="' + sw + '"/>';
+      }
+      if(!pb.lab) return;
+      var lr = pb.lab.getBoundingClientRect();
+      var lx = lr.left - rect.left, ly = lr.top - rect.top;
+      /* ラベルの矩形のうち、ピンの中心に一番近い点が線の終点 */
+      var ex = Math.max(lx, Math.min(px, lx + lr.width));
+      var ey = Math.max(ly, Math.min(py, ly + lr.height));
+      var vx2 = ex - px, vy2 = ey - py;
+      var len2 = Math.sqrt(vx2 * vx2 + vy2 * vy2);
+      if(len2 < 4) return;
+      var ux2 = vx2 / len2, uy2 = vy2 / len2;
+      s += '<line x1="' + (px + ux2 * r).toFixed(1) + '" y1="' + (py + uy2 * r).toFixed(1)
+         + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1)
+         + '" stroke="rgba(21,35,82,.55)" stroke-width="' + sw + '"/>';
     });
     linesSvg.innerHTML = s;
   }
@@ -3391,6 +3432,8 @@ renderHistorySection();
     lineTimer = setTimeout(function(){ lineTimer = null; drawLines(); }, 80);
   }
   window.addEventListener("resize", scheduleLines);
+  window.addEventListener("load", scheduleLines);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleLines);
   if(window.requestAnimationFrame) window.requestAnimationFrame(drawLines);
   drawLines();
   rows.forEach(function(row, i){
