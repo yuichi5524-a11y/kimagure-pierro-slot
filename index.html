@@ -394,18 +394,9 @@
   .journey-stamp-line{margin-top:16px; display:inline-block; background:rgba(240,160,60,.14); border:1.5px dashed var(--orange); border-radius:10px; padding:9px 18px; font-size:14.5px; font-weight:bold; line-height:1.6;}
   .journey-next{margin-top:16px; font-size:14.5px; line-height:1.7; color:var(--muted);}
   .journey-next b{color:var(--cream);}
-  .journey-stamps{margin-top:20px; border-top:1px solid rgba(242,230,205,.25); padding-top:16px; text-align:left;}
   .journey-stamps-title{font-size:13px; color:var(--muted); letter-spacing:.12em; margin-bottom:10px; text-align:center;}
   .journey-leg{margin-top:12px; display:inline-block; background:rgba(240,160,60,.14); border:1.5px solid rgba(240,160,60,.65); color:var(--cream); border-radius:999px; padding:5px 16px; font-size:14px; font-weight:bold; line-height:1.5; letter-spacing:.04em;}
   .journey-leg b{color:var(--orange);}
-  .journey-stamp-list{list-style:none; display:flex; flex-direction:column; gap:10px;}
-  .journey-stamp-list li{border:1.5px solid rgba(240,160,60,.6); color:var(--cream); border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.6; text-align:left;}
-  .journey-stamp-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
-  .journey-stamp-head .stamp-place{font-weight:bold; font-size:15px;}
-  .journey-stamp-head .stamp-date{color:var(--muted); font-weight:normal; font-size:12.5px;}
-  .journey-takeaway{margin-top:7px; font-size:13.5px; line-height:1.7; color:var(--cream); font-weight:normal; border-top:1px solid rgba(242,230,205,.16); padding-top:7px;}
-  .journey-takeaway-label{color:var(--orange); font-weight:bold; font-size:12.5px; letter-spacing:.08em; display:inline-block; margin-right:6px;}
-  .journey-stamp-list li.empty{border:none; color:var(--muted); font-weight:normal; text-align:center; padding:4px;}
   .journey-photo{display:block; width:100%; height:190px; object-fit:cover; object-position:center 62%; border-radius:10px; margin-bottom:20px;}
   /* ---- 旅の日めくり（前回分は押して見られる／明日以降はロック） ---- */
   .journey-days{margin-top:20px; border-top:1px solid rgba(242,230,205,.25); padding-top:16px; text-align:left;}
@@ -684,10 +675,6 @@
     <div class="goal-bar"><div class="goal-fill" id="journey-fill" style="width:0%;"></div></div>
     <p class="goal-caption" id="journey-caption"></p>
     <p class="journey-next" id="journey-next"></p>
-    <div class="journey-stamps">
-      <p class="journey-stamps-title">旅のスタンプ（最近の到着）</p>
-      <ul class="journey-stamp-list" id="journey-stamp-list"></ul>
-    </div>
     <div class="journey-days">
       <p class="journey-stamps-title">旅の日めくり ― 今日と前回分は、押して見られます</p>
       <ul class="journey-day-list" id="journey-day-list"></ul>
@@ -880,48 +867,6 @@
     document.addEventListener("DOMContentLoaded", renderGourmet);
   }else{
     renderGourmet();
-  }
-  var listEl = document.getElementById("journey-stamp-list");
-  if(listEl){
-    listEl.innerHTML = "";
-    var dates = Object.keys(state.stamps).sort().reverse().slice(0, 6);
-    if(dates.length === 0){
-      var li0 = document.createElement("li"); li0.className = "empty"; li0.textContent = "まだありません。";
-      listEl.appendChild(li0);
-    }else{
-      dates.forEach(function(ds){
-        var p = PLACES[state.stamps[ds]] || PLACES[0];
-        var li = document.createElement("li");
-        var head = document.createElement("div"); head.className = "journey-stamp-head";
-        var placeSpan = document.createElement("span"); placeSpan.className = "stamp-place"; placeSpan.textContent = p.name;
-        head.appendChild(placeSpan);
-        var sp = document.createElement("span"); sp.className = "stamp-date";
-        var parts = ds.split("-");
-        sp.textContent = parts.length === 3 ? (parseInt(parts[1],10) + "/" + parseInt(parts[2],10)) : ds;
-        head.appendChild(sp);
-        if(p.food){
-          var foodSpan = document.createElement("span"); foodSpan.className = "stamp-date";
-          foodSpan.textContent = "名物：" + p.food;
-          head.appendChild(foodSpan);
-        }
-        if(p.area){
-          var areaSpan = document.createElement("span"); areaSpan.className = "stamp-date";
-          areaSpan.textContent = "地区：" + p.area;
-          head.appendChild(areaSpan);
-        }
-        li.appendChild(head);
-        if(p.note){
-          var take = document.createElement("div"); take.className = "journey-takeaway";
-          var tlabel = document.createElement("span"); tlabel.className = "journey-takeaway-label"; tlabel.textContent = "今日の持ち帰り";
-          take.appendChild(tlabel);
-          var who = document.createElement("span"); who.textContent = "ピエロ：";
-          take.appendChild(who);
-          take.appendChild(document.createTextNode(p.note));
-          li.appendChild(take);
-        }
-        listEl.appendChild(li);
-      });
-    }
   }
   /* 旅の日めくり：今日と前回分（過去の日）は押して、その日の街の風景と名物が見られる。
      明日より先はボタンにせず、ロック表示だけにする（押せない） */
