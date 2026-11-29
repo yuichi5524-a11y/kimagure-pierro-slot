@@ -199,6 +199,7 @@
   .day-next-holiday{font-size:14.5px; line-height:1.7; color:var(--cream); padding:2px 4px 0;}
   .day-next-holiday b{color:var(--orange);}
   .day-note{color:var(--muted); font-size:13px; line-height:1.7; padding:0 4px;}
+  .day-action{background:rgba(240,160,60,.12); border:1.5px solid rgba(240,160,60,.65); border-radius:10px; padding:10px 14px; font-size:15px; font-weight:bold; line-height:1.7; text-align:center; color:var(--cream);}
   /* ---- 休む日（今日の運のみ） ---- */
   .verdict-rest{text-align:center; width:100%; padding:6px 0 2px;}
   .rest-big{font-size:clamp(34px,9vw,52px); font-weight:bold; line-height:1.3; color:var(--cream); letter-spacing:.04em;}
@@ -1348,6 +1349,7 @@ window.setRuby = function(el, text){
   <p class="today-date" id="today-date"></p>
   <div class="day-info" id="day-info">
     <div class="day-row" id="day-row-today"></div>
+    <p class="day-action gone" id="day-action"></p>
     <div class="day-row" id="day-row-tomorrow"></div>
     <p class="day-next-holiday gone" id="day-next-holiday"></p>
     <p class="day-next-holiday gone" id="day-next-kichi"></p>
@@ -2865,6 +2867,21 @@ const DAILY_LINES = {
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
   renderDayRow(document.getElementById("day-row-today"), "今日", today0d);
   renderDayRow(document.getElementById("day-row-tomorrow"), "明日", tomorrow);
+  /* 今日の行動のひとこと：天赦日→一粒万倍日→大安→巳・己巳→寅の順で、最初に当たった1つだけを出す。当たらない日は出さない */
+  (function(){
+    const el = document.getElementById("day-action");
+    if(!el) return;
+    const names = getKichijitsu(today0d).map(function(x){ return x.name; });
+    let text = null;
+    if(names.indexOf("天赦日") >= 0) text = "今日は、何を始めても良い日。いちばん大きな一歩を、今日。";
+    else if(names.indexOf("一粒万倍日") >= 0) text = "今日は、小さな一歩が大きく育つ日。記事を1本、開いてみよう。";
+    else if(getRokuyouName(today0d) === "大安") text = "今日は、新しいことを始める日。約束を、今日から始めてみない？";
+    else if(names.indexOf("己巳の日") >= 0 || names.indexOf("巳の日") >= 0) text = "今日は、お金に縁のある日。学びの記録を、のぞいてみよう。";
+    else if(names.indexOf("寅の日") >= 0) text = "今日は、旅とお金に縁のある日。今日の行き先を、回して決めよう。";
+    if(!text){ el.classList.add("gone"); return; }
+    el.textContent = text;
+    el.classList.remove("gone");
+  })();
   /* 次の祝日（今日・明日が祝日なら、その先を表示する） */
   (function(){
     const el = document.getElementById("day-next-holiday");
