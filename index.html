@@ -3141,10 +3141,50 @@ renderHistorySection();
         var pinHtml = '<div class="' + cls + '">' + (index + 1) + badgeHtml + "</div>";
         return labelHtml ? '<span class="pin-wrap">' + labelHtml + pinHtml + "</span>" : pinHtml;
       },
-      onSelectPlace: function(index){ setSelection(index, true); }
+      onSelectPlace: function(index){ setSelection(index, true); scheduleLift(); }
     }, showStatic);
   }catch(e){
     showStatic();
+  }
+  /* 重なり順の保証：CSSのz-index指定だけでは効かなかったため、仕組みで確実に手前へ出す。
+     地図ライブラリは各ピンの要素へ z-index:0（選択時1）を style で後付けするので、
+     今日のピンは「DOM順で最後尾」＋「style へ直接 大きな z-index」で上に出す。
+     行った街（スタンプ済み）のピンも、通常のピンより後ろの並び＋大きい z-index にする。 */
+  function liftPins(){
+    if(!handle) return;
+    var markers = Array.prototype.slice.call(container.querySelectorAll(".maplibregl-marker"));
+    if(markers.length === 0) return;
+    var parent = markers[0].parentNode;
+    if(!parent) return;
+    var siblings = markers.filter(function(m){ return m.parentNode === parent; });
+    var normal = [], done = [], today = [];
+    siblings.forEach(function(m){
+      if(m.querySelector(".pin--today")) today.push(m);
+      else if(m.querySelector(".pin--done")) done.push(m);
+      else normal.push(m);
+    });
+    var ordered = normal.concat(done, today);
+    var same = siblings.length === ordered.length && siblings.every(function(m, i){ return m === ordered[i]; });
+    if(!same){
+      /* appendChild は要素を親の最後尾へ移す＝後から描かれるピンが上に来る */
+      ordered.forEach(function(m){ parent.appendChild(m); });
+    }
+    done.forEach(function(m){ m.style.zIndex = "500"; });
+    today.forEach(function(m){ m.style.zIndex = "1000"; });
+  }
+  var liftTimer = null;
+  function scheduleLift(){
+    liftPins();
+    if(liftTimer) return;
+    liftTimer = setTimeout(function(){ liftTimer = null; liftPins(); }, 120);
+  }
+  if(handle){
+    scheduleLift();
+    /* ピンは地図の読み込み後に遅れて追加されることがあるので、追加されたら並べ直す */
+    if(window.MutationObserver){
+      var pinObserver = new MutationObserver(function(){ scheduleLift(); });
+      pinObserver.observe(container, {childList:true, subtree:true});
+    }
   }
   rows.forEach(function(row, i){
     row.addEventListener("click", function(){
