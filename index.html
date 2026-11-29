@@ -1133,18 +1133,7 @@ window.setRuby = function(el, text){
 
 <section class="block" id="catalog-section">
   <h2>全ジャンルを、1つで見る</h2>
-  <p class="lead">番号順の棚、全部で<span id="catalog-total">67</span>本。棚から選んでもOK。おすすめは日替わりです。</p>
-  <p class="daily-line" style="text-align:left; margin:0 0 16px;"><span class="who">ピエロ：</span>迷ったら「おまかせ」で引いてごらん。</p>
-  <div class="pickup-head">
-    <p class="pickup-title">今日のおすすめ</p>
-    <p class="pickup-date" id="pickup-date"></p>
-  </div>
-  <div class="pickup-grid" id="pickup-grid"></div>
-  <div class="omakase-wrap">
-    <button type="button" class="omakase-btn" id="omakase-btn">おまかせで1本引く</button>
-    <p class="omakase-note">全<span id="omakase-total">67</span>本から1本。何度でも引き直せます。</p>
-  </div>
-  <div class="pickup-grid gone" id="omakase-result" style="margin-top:12px;"></div>
+  <p class="lead">全<span id="catalog-total">67</span>本の目次。探す時は、ここから。</p>
   <div class="catalog-tabs" id="catalog-tabs" role="group" aria-label="ジャンルで絞り込む"></div>
   <div id="catalog-shelves"></div>
   <div class="shelf" id="special-shelf">
@@ -3488,65 +3477,6 @@ renderHistorySection();
   GENRES.forEach(function(g){ total += (DATA[g.key] || []).length; });
   var totalEl = document.getElementById("catalog-total");
   if(totalEl) totalEl.textContent = String(total);
-  var omakaseTotalEl = document.getElementById("omakase-total");
-  if(omakaseTotalEl) omakaseTotalEl.textContent = String(total);
-
-  function articleCard(genreKey, art, drawn){
-    var card = document.createElement("div");
-    card.className = "pickup-card" + (drawn ? " drawn" : "");
-    var meta = document.createElement("p"); meta.className = "pickup-meta";
-    var tag = document.createElement("span"); tag.className = "genre-tag"; tag.textContent = genreKey;
-    meta.appendChild(tag);
-    var num = document.createElement("span"); num.className = "pickup-num"; num.textContent = "#" + art.n;
-    meta.appendChild(num);
-    card.appendChild(meta);
-    var title = document.createElement("p"); title.className = "pickup-art-title"; title.textContent = art.t;
-    card.appendChild(title);
-    var go = document.createElement("a");
-    go.className = "pickup-go"; go.href = art.u; go.target = "_blank"; go.rel = "noopener";
-    go.textContent = "noteで読む";
-    go.addEventListener("click", function(){ if(window.pledgeAction) window.pledgeAction("read"); });
-    card.appendChild(go);
-    return card;
-  }
-
-  /* 今日のおすすめ：日付で決まる3本（ジャンルをまたいで日替わり） */
-  var now = new Date();
-  var dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-  var dateEl = document.getElementById("pickup-date");
-  if(dateEl) dateEl.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日の3本";
-  var pickupGrid = document.getElementById("pickup-grid");
-  if(pickupGrid){
-    for(var i = 0; i < 3; i++){
-      var g = GENRES[(dayIndex + i) % GENRES.length];
-      var pool = DATA[g.key] || [];
-      if(pool.length === 0) continue;
-      var art = pool[((dayIndex * 7 + i * 13) % pool.length + pool.length) % pool.length];
-      pickupGrid.appendChild(articleCard(g.key, art, false));
-    }
-  }
-
-  /* おまかせ：全プールからランダムに1本（連続で同じ本は出さない） */
-  var flat = [];
-  GENRES.forEach(function(g){
-    (DATA[g.key] || []).forEach(function(a){ flat.push({genre: g.key, art: a}); });
-  });
-  var lastDrawn = -1;
-  var omakaseBtn = document.getElementById("omakase-btn");
-  var omakaseResult = document.getElementById("omakase-result");
-  if(omakaseBtn && omakaseResult && flat.length > 0){
-    omakaseBtn.addEventListener("click", function(){
-      var pick = Math.floor(Math.random() * flat.length);
-      if(flat.length > 1){
-        while(pick === lastDrawn){ pick = Math.floor(Math.random() * flat.length); }
-      }
-      lastDrawn = pick;
-      omakaseResult.innerHTML = "";
-      omakaseResult.appendChild(articleCard(flat[pick].genre, flat[pick].art, true));
-      omakaseResult.classList.remove("gone");
-      omakaseBtn.textContent = "もう1本引く";
-    });
-  }
 
   /* 棚と絞り込みタブ */
   var shelvesWrap = document.getElementById("catalog-shelves");
