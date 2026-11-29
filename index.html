@@ -407,8 +407,8 @@
   .journey-day-list{list-style:none; display:flex; flex-direction:column; gap:8px;}
   .journey-day-btn{display:flex; flex-direction:column; gap:4px; width:100%; background:rgba(240,160,60,.08); border:1.5px solid rgba(240,160,60,.6); color:var(--cream); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6; text-align:left; cursor:pointer; font-family:inherit;}
   .journey-day-btn .jd-date{color:var(--muted); font-size:13px; white-space:nowrap; flex:0 0 auto;}
-  .journey-day-btn .jd-place{font-weight:bold; font-size:15px;}
-  .journey-day-btn .jd-food{color:var(--orange); font-weight:bold;}
+  .journey-day-btn .jd-place{font-weight:bold; font-size:15px; flex:1 1 auto; min-width:0;}
+  .journey-day-btn .jd-food{color:var(--orange); font-weight:bold; min-width:0;}
   .journey-day-btn .jd-tag{font-size:12px; font-weight:bold; background:var(--orange); color:var(--navy); border-radius:999px; padding:1px 10px; white-space:nowrap; flex:0 0 auto;}
   .journey-day-btn.today{background:rgba(240,160,60,.16);}
   .journey-day-locked{display:flex; flex-direction:column; gap:4px; border:1.5px dashed rgba(242,230,205,.3); color:var(--muted); border-radius:12px; padding:10px 14px; font-size:14.5px; line-height:1.6;}
@@ -416,6 +416,14 @@
   .journey-day-locked .jd-tag{font-size:12px; font-weight:bold; border:1.5px solid rgba(242,230,205,.4); color:var(--muted); border-radius:999px; padding:1px 10px; white-space:nowrap; flex:0 0 auto;}
   .jd-row{display:flex; align-items:baseline; gap:10px; width:100%; min-width:0;}
   .jd-row-bottom{align-items:center; justify-content:space-between;}
+  .journey-day-locked .jd-row-ltop{justify-content:space-between; align-items:center;}
+  /* スマホ幅では日めくりカードの上段を縦積みに固定し、長い街名でも折り返して位置がずれないようにする */
+  @media (max-width:560px){
+    .journey-day-btn, .journey-day-locked{padding:10px 12px;}
+    .jd-row-top{flex-direction:column; align-items:stretch; gap:1px;}
+    .journey-day-btn .jd-place{font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+    .journey-day-btn .jd-food{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  }
   .journey-days-note{margin-top:10px; font-size:13px; line-height:1.7; color:var(--muted); text-align:center;}
   .journey-detail{margin-top:16px; background:rgba(240,160,60,.08); border:2px solid var(--orange); border-radius:14px; padding:16px; text-align:left;}
   .journey-detail-date{font-size:13px; color:var(--orange); font-weight:bold; letter-spacing:.12em;}
@@ -973,7 +981,7 @@
         var jp = document.createElement("span"); jp.className = "jd-place"; jp.textContent = p.name + "（" + p.country + "）";
         var jf = document.createElement("span"); jf.className = "jd-food"; jf.textContent = p.food || "";
         var jt = document.createElement("span"); jt.className = "jd-tag"; jt.textContent = off === 0 ? "今日・見る" : ((-off) + "日前・見る");
-        var jTop = document.createElement("span"); jTop.className = "jd-row";
+        var jTop = document.createElement("span"); jTop.className = "jd-row jd-row-top";
         jTop.appendChild(jd); jTop.appendChild(jp);
         var jBottom = document.createElement("span"); jBottom.className = "jd-row jd-row-bottom";
         jBottom.appendChild(jf); jBottom.appendChild(jt);
@@ -986,12 +994,12 @@
         liL.className = "journey-day-locked";
         liL.setAttribute("aria-disabled", "true");
         var ld = document.createElement("span"); ld.className = "jd-date"; ld.textContent = dateLabel;
-        var lm = document.createElement("span"); lm.textContent = off === 1 ? "明日の分は、明日にならないと開きません" : "この日は、まだ先です";
+        var lm = document.createElement("span"); lm.className = "jd-msg"; lm.textContent = off === 1 ? "明日の分は、明日まで開きません" : "この日は、まだ先です";
         var lt = document.createElement("span"); lt.className = "jd-tag"; lt.textContent = "ロック中";
-        var lTop = document.createElement("span"); lTop.className = "jd-row";
-        lTop.appendChild(ld);
-        var lBottom = document.createElement("span"); lBottom.className = "jd-row jd-row-bottom";
-        lBottom.appendChild(lm); lBottom.appendChild(lt);
+        var lTop = document.createElement("span"); lTop.className = "jd-row jd-row-ltop";
+        lTop.appendChild(ld); lTop.appendChild(lt);
+        var lBottom = document.createElement("span"); lBottom.className = "jd-row";
+        lBottom.appendChild(lm);
         liL.appendChild(lTop); liL.appendChild(lBottom);
         dayListEl.appendChild(liL);
       }
