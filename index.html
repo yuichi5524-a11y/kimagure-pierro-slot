@@ -464,6 +464,14 @@
   .gourmet-list li{align-items:center;}
   .g-thumb{width:58px; height:58px; object-fit:cover; border-radius:8px; flex:0 0 auto;}
   .gourmet-list .g-food{margin-left:auto;}
+  /* グルメ一覧：行を押すと、その行の下に写真と味の説明が開く */
+  .gourmet-list li{cursor:pointer;}
+  .gourmet-list li.open{background:rgba(240,160,60,.08); border-radius:8px;}
+  .gourmet-list .g-open-tag{flex:0 0 auto; font-size:11.5px; font-weight:bold; color:var(--cream); border:1.5px solid rgba(242,230,205,.45); border-radius:999px; padding:2px 10px; white-space:nowrap;}
+  .gourmet-list li.open .g-open-tag{border-color:var(--orange); color:var(--orange);}
+  .g-detail{flex:0 0 100%; width:100%; padding:12px 2px 8px;}
+  .g-detail img{display:block; width:100%; height:210px; object-fit:cover; border-radius:10px;}
+  .g-detail-desc{margin-top:10px; font-size:14.5px; line-height:1.85; text-align:left;}
   /* ---- 世界地図（旅の行き先） ---- */
   .world-map-block{margin-top:22px;}
   .world-map-title{font-size:13px; color:var(--muted); font-weight:bold; letter-spacing:.15em; margin-bottom:10px; text-align:center;}
@@ -928,9 +936,22 @@ window.setRuby = function(el, text){
   var gListEl = document.getElementById("gourmet-list");
   if(gListEl){
     gListEl.innerHTML = "";
+    /* 開いている行は1つだけ。別の行を開くと、前の行は閉じる */
+    var gOpen = null;
+    function gCloseOpen(){
+      if(!gOpen) return;
+      gOpen.detail.classList.add("gone");
+      gOpen.li.classList.remove("open");
+      gOpen.li.setAttribute("aria-expanded", "false");
+      gOpen.tag.textContent = "味を見る";
+      gOpen = null;
+    }
     PLACES.forEach(function(p2, i2){
       var li2 = document.createElement("li");
       if(i2 === idx) li2.className = "today";
+      li2.setAttribute("role", "button");
+      li2.setAttribute("tabindex", "0");
+      li2.setAttribute("aria-expanded", "false");
       if(p2.img){
         var th = document.createElement("img"); th.className = "g-thumb"; th.src = p2.img; th.alt = ""; th.loading = "lazy";
         li2.appendChild(th);
@@ -946,6 +967,32 @@ window.setRuby = function(el, text){
       li2.appendChild(city);
       var fd = document.createElement("span"); fd.className = "g-food"; window.setRuby(fd, p2.food || "");
       li2.appendChild(fd);
+      var otag = document.createElement("span"); otag.className = "g-open-tag"; otag.textContent = "味を見る";
+      li2.appendChild(otag);
+      var detail = document.createElement("div"); detail.className = "g-detail gone";
+      if(p2.img){
+        var dimg = document.createElement("img"); dimg.src = p2.img; dimg.alt = p2.name + "の名物、" + (p2.food || "") + "の写真"; dimg.loading = "lazy";
+        detail.appendChild(dimg);
+      }
+      var dp = document.createElement("p"); dp.className = "g-detail-desc"; window.setRuby(dp, p2.foodDesc || "");
+      detail.appendChild(dp);
+      li2.appendChild(detail);
+      (function(liEl, detailEl, tagEl){
+        function toggle(){
+          if(gOpen && gOpen.detail === detailEl){ gCloseOpen(); return; }
+          gCloseOpen();
+          detailEl.classList.remove("gone");
+          liEl.classList.add("open");
+          liEl.setAttribute("aria-expanded", "true");
+          tagEl.textContent = "閉じる";
+          gOpen = {li:liEl, detail:detailEl, tag:tagEl};
+          liEl.scrollIntoView({block:"start", behavior:"smooth"});
+        }
+        liEl.addEventListener("click", toggle);
+        liEl.addEventListener("keydown", function(ev){
+          if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); toggle(); }
+        });
+      })(li2, detail, otag);
       gListEl.appendChild(li2);
     });
   }
