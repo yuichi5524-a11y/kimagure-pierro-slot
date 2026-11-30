@@ -2764,7 +2764,7 @@ const DAILY_LINES = {
   const nameEl = document.createElement("p"); nameEl.className="ev-name"; nameEl.textContent = first.name;
   const countEl = document.createElement("p"); countEl.className="ev-count"; countEl.textContent = fmtDiff(first.diff);
   big.appendChild(nameEl); big.appendChild(countEl);
-  remain.forEach(e=>{
+  remain.slice(1).forEach(e=>{
     const li = document.createElement("li");
     const when = document.createElement("span"); when.className="ev-when"; when.textContent = fmtDate(e.date);
     const nm = document.createElement("span"); nm.textContent = e.name;
