@@ -577,7 +577,7 @@
 
 <p class="pending-rule" id="pending-rule">出た目は、使うまで消えません。</p>
 
-<p class="no-miss">ハズレは無い。全部、今日の相棒だ。</p>
+<p class="no-miss">ハズレはない。全部、今日の相棒だ。</p>
 
 <div id="confetti" aria-hidden="true"></div>
 
@@ -595,11 +595,11 @@
   </div>
 </div>
 
-<div class="used-confirmation gone" id="used-confirmation">使った。次の目が回せます。</div>
+<div class="used-confirmation gone" id="used-confirmation">使ったね。次の目が回せるよ。</div>
 
 <section class="block" id="daily-section">
   <h2>今日の運<span class="fortune-date" id="fortune-date"></span></h2>
-  <p class="lead">誕生日を入れれば、開くたびに出ます。</p>
+  <p class="lead">誕生日を入れれば、開くたびに今日の目が出ます。</p>
   <div id="bday-form-wrap">
     <div class="bday-form">
       <label>月<select id="bday-month"><option value="">月</option></select></label>
@@ -1075,7 +1075,7 @@ window.setRuby = function(el, text){
 
 <section class="block" id="catalog-section">
   <h2>全ジャンルを、1つで見る</h2>
-  <p class="lead">全<span id="catalog-total">67</span>本の目次。入るのは、スロットから。</p>
+  <p class="lead">全<span id="catalog-total">67</span>本の目次。入口は、スロットだけです。</p>
   <div class="catalog-tabs" id="catalog-tabs" role="group" aria-label="ジャンルで絞り込む"></div>
   <div id="catalog-shelves"></div>
 </section>
@@ -1137,11 +1137,11 @@ window.setRuby = function(el, text){
       <p class="series-desc">暮らしの税金を1つずつ並べる、これからの棚です。</p>
     </div>
     <div class="series-tile soon-tile">
-      <p class="series-name">ほかにも、まだ増える</p>
+      <p class="series-name">ほかにも、まだ増えます</p>
       <p class="series-desc">ジャンルは、これからも増えていきます。</p>
     </div>
   </div>
-  <p class="honest-note">「進行中」は読めるものあり。「これから」は予定の棚です。</p>
+  <p class="honest-note">「進行中」は読めるものがあります。「これから」は予定の棚です。</p>
 </section>
 
 <section class="block" id="gourmet-section">
@@ -1355,7 +1355,7 @@ window.setRuby = function(el, text){
   <p class="lead">作り手の本当の数字を置く部屋です。</p>
   <div class="room-locked" id="room-locked">
     <p class="room-lock-note" id="room-lock-note">ツアー完走30日連続で開きます。</p>
-    <p class="room-lock-sub">中身はフォロワーと記事数の実数と、ピエロの一言です。</p>
+    <p class="room-lock-sub">中身はフォロワー数と記事数の実数、そしてピエロの一言です。</p>
   </div>
   <div class="room-card gone" id="room-open">
     <p class="room-big">30日、最後まで。ようこそ、連続視聴者の部屋へ。</p>
@@ -2075,7 +2075,7 @@ function clearPendingSpin(){
 }
 function lockSlot(){
   btn.disabled = true;
-  btn.textContent = "出た目を使うまで、回せません";
+  btn.textContent = "出た目を使うまで、次は回せないよ。";
   elLine.textContent = LOCKED_LINE;
 }
 function unlockSlot(){
@@ -2242,7 +2242,7 @@ document.getElementById("result-link").addEventListener("click", ()=>{
   elResult.className = "result";
   if(pendingNoteEl) pendingNoteEl.classList.add("gone");
   if(usedConfirmEl){
-    usedConfirmEl.textContent = "使った。次の目が回せます。";
+    usedConfirmEl.textContent = "使ったね。次の目が回せるよ。";
     usedConfirmEl.classList.remove("gone");
   }
   elLine.textContent = pick(LINES.start);
@@ -2271,9 +2271,9 @@ function hashStr(s){
 }
 const DAILY_LINES = {
   1:"1番、入口の目。最初の一歩は、今日しか踏めないよ。",
-  2:"2番、複線図の目。準備は裏切らない。今日が動き出すよ。",
+  2:"2番、複線図の目。準備は裏切らない。今日から動き出すよ。",
   3:"3番、基礎の目。分けて考えれば、今日は軽くなる。",
-  4:"4番、応用の目。コツコツ進める君を、僕は味方するよ。",
+  4:"4番、応用の目。コツコツ進める君の、僕は味方だよ。",
   5:"5番、計算の目。今日の1問が、明日の君を助ける。",
   6:"6番、仕上げの目。手を動かした分だけ、今日が変わる。",
   7:"7番、大当たり！ 総まとめが待っている。行ってごらん。",
