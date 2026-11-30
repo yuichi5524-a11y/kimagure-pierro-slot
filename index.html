@@ -1866,10 +1866,10 @@ const DAILY_LINES = {
     const names = getKichijitsu(today0d).map(function(x){ return x.name; });
     let text = null;
     if(names.indexOf("天赦日") >= 0) text = "今日は、何を始めても良い日。口座を作る、申し込む。自分のためになる大きな一歩を、今日。";
-    else if(names.indexOf("一粒万倍日") >= 0) text = "今日は、小さな一歩が大きく育つ日。財布を使い始める、貯金を始める、宝くじを買う。今日の1つが、大きく実ります。";
-    else if(getRokuyouName(today0d) === "大安") text = "今日は、何を始めても良い日。申し込みも、口座作りも、宝くじも。自分のためになる始めごとを、1つ。";
-    else if(names.indexOf("己巳の日") >= 0 || names.indexOf("巳の日") >= 0) text = "今日は、お金に縁のある日。財布を整える、口座を開く、宝くじを買う。お金のためになることを、1つ。";
-    else if(names.indexOf("寅の日") >= 0) text = "今日は、旅とお金に縁のある日。財布の新調も、宝くじも、旅の計画も、今日が良い。";
+    else if(names.indexOf("一粒万倍日") >= 0) text = "今日は、小さな一歩が大きく育つ日。財布を使い始める、貯金を始める、新しい学びを始める。今日の1つが、大きく実ります。";
+    else if(getRokuyouName(today0d) === "大安") text = "今日は、何を始めても良い日。申し込みも、口座作りも、新しい学びも。自分のためになる始めごとを、1つ。";
+    else if(names.indexOf("己巳の日") >= 0 || names.indexOf("巳の日") >= 0) text = "今日は、お金に縁のある日。財布を整える、口座を開く、貯金を始める。お金のためになることを、1つ。";
+    else if(names.indexOf("寅の日") >= 0) text = "今日は、旅とお金に縁のある日。財布の新調も、貯金も、旅の計画も、今日が良い。";
     if(!text){ el.classList.add("gone"); return; }
     el.textContent = text;
     el.classList.remove("gone");
